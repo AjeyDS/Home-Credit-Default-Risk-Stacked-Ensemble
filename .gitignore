@@ -1,0 +1,19 @@
+# Kaggle data — download from the competition page, not redistributed here
+*.csv
+
+# generated model artifacts
+*.parquet
+*.npy
+selected_features.json
+
+# python / jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# empty/abandoned scratch notebook
+phase1.ipynb
+
+# catboost training logs
+catboost_info/
