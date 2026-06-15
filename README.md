@@ -23,6 +23,27 @@ baseline was `0.7586`).
 `+0.033 AUC` over the starting baseline, with **no hyperparameter tuning** — the gains come
 from features, feature selection, and ensembling.
 
+## Pipeline at a glance
+
+```mermaid
+flowchart TD
+    APP["application_train / test"] --> CLEAN["Clean &amp; encode<br/>sentinels · category dtype · keep NaNs"]
+    CHILD["bureau · previous_application<br/>POS · installments · credit_card"] --> AGG["aggregate() → one row / applicant<br/>mean · max · min · sum · counts"]
+    CLEAN --> FE["+ domain ratios<br/>→ 747 features"]
+    AGG --> FE
+    FE --> SEL["Null-importance selection<br/>→ 159 features"]
+    SEL --> BASE
+    subgraph BASE["Base models · 5-fold out-of-fold"]
+        direction LR
+        LGB["LightGBM<br/>0.7888"]
+        XGB["XGBoost<br/>0.7898"]
+        CAT["CatBoost<br/>0.7904"]
+        MLP["PyTorch MLP<br/>0.7726"]
+    end
+    BASE --> STACK["Rank-stacked<br/>LogReg meta-learner"]
+    STACK --> OUT(["Final OOF ROC-AUC<br/>0.7916"])
+```
+
 ## Approach
 
 **Phase 1 — LightGBM baseline** ([`home_credit_baseline.ipynb`](home_credit_baseline.ipynb))
